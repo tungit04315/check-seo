@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SEO Audit Checker — Kiểm tra SEO chuyên sâu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="logo">
+                <span class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                        <circle cx="14" cy="14" r="13" stroke="url(#lg)" stroke-width="2" />
+                        <path d="M8 14 Q14 6 20 14 Q14 22 8 14Z" fill="url(#lg)" opacity="0.8" />
+                        <defs>
+                            <linearGradient id="lg" x1="0" y1="0" x2="28" y2="28">
+                                <stop stop-color="#6366F1" />
+                                <stop offset="1" stop-color="#A78BFA" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </span>
+                <span class="logo-text">SEO<span class="logo-accent">Audit</span></span>
+            </div>
+            <div class="header-tagline">Kiểm tra SEO on-page chuyên sâu · Miễn phí · Không cài đặt</div>
+        </div>
+    </header>
+
+    <!-- ===== MAIN LAYOUT ===== -->
+    <main class="layout">
+
+        <!-- ===== PANEL NHẬP LIỆU ===== -->
+        <aside class="input-panel">
+
+            <!-- Nhập URL -->
+            <section class="panel-card">
+                <h2 class="panel-title">
+                    <span class="panel-icon">🔗</span> Phân tích từ URL
+                </h2>
+                <div class="form-group">
+                    <label for="urlInput">Nhập URL website</label>
+                    <input type="url" id="urlInput" placeholder="https://example.com" autocomplete="off"
+                        spellcheck="false" />
+                </div>
+                <div class="form-group">
+                    <label for="keywordInput">Từ khóa mục tiêu <span class="label-hint">(tuỳ chọn)</span></label>
+                    <input type="text" id="keywordInput" placeholder="ví dụ: seo checker, kiểm tra seo" />
+                </div>
+
+                <!-- CORS proxy option -->
+                <details class="proxy-option">
+                    <summary>⚙️ Tuỳ chọn CORS Proxy <span class="badge-warn">Phụ trợ</span></summary>
+                    <div class="proxy-inner">
+                        <p class="proxy-warning">
+                            ⚠️ CORS Proxy là bên thứ ba. Chỉ dùng cho mục đích kiểm tra — không dùng với URL chứa dữ
+                            liệu nhạy cảm.
+                        </p>
+                        <label class="toggle-row">
+                            <input type="checkbox" id="useProxy" />
+                            <span class="toggle-label">Dùng CORS Proxy khi bị chặn</span>
+                        </label>
+                        <select id="proxySelect">
+                            <option value="https://api.allorigins.win/raw?url=">allorigins.win (miễn phí)</option>
+                            <option value="https://corsproxy.io/?">corsproxy.io</option>
+                        </select>
+                    </div>
+                </details>
+
+                <button class="btn-primary" id="analyzeBtn">
+                    <span class="btn-text">🔍 Phân tích SEO</span>
+                    <span class="btn-loader" hidden>
+                        <svg class="spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path
+                                d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                        </svg>
+                        Đang phân tích…
+                    </span>
+                </button>
+            </section>
+
+            <!-- Dán HTML source -->
+            <section class="panel-card">
+                <h2 class="panel-title">
+                    <span class="panel-icon">📋</span> Dán mã HTML
+                    <span class="badge-info">Khi URL bị chặn CORS</span>
+                </h2>
+                <p class="hint-text">
+                    Nếu URL bị lỗi CORS, vào trang web → <kbd>Ctrl+U</kbd> → copy toàn bộ HTML → dán vào đây.
+                </p>
+                <textarea id="htmlInput" placeholder="Dán mã HTML nguồn vào đây…" rows="7"></textarea>
+                <div class="form-group" style="margin-top:10px">
+                    <label for="urlForHtml">URL gốc (để kiểm tra robots/sitemap)</label>
+                    <input type="url" id="urlForHtml" placeholder="https://example.com" />
+                </div>
+                <button class="btn-secondary" id="analyzeHtmlBtn">
+                    📄 Phân tích HTML đã dán
+                </button>
+            </section>
+
+            <!-- Xóa -->
+            <button class="btn-ghost" id="clearBtn">✕ Xóa kết quả</button>
+
+        </aside>
+
+        <!-- ===== PANEL KẾT QUẢ ===== -->
+        <section class="results-panel" id="resultsPanel">
+
+            <!-- Trạng thái mặc định -->
+            <div class="empty-state" id="emptyState" hidden>
+                <div class="empty-icon">
+                    <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+                        <circle cx="36" cy="36" r="35" stroke="#6366F1" stroke-width="1.5" stroke-dasharray="4 4"
+                            opacity="0.4" />
+                        <circle cx="36" cy="36" r="22" stroke="#6366F1" stroke-width="1" opacity="0.2" />
+                        <path d="M24 36 Q36 18 48 36 Q36 54 24 36Z" fill="#6366F1" opacity="0.15" />
+                        <circle cx="36" cy="36" r="4" fill="#6366F1" opacity="0.6" />
+                    </svg>
+                </div>
+                <h3>Sẵn sàng phân tích</h3>
+                <p>Nhập URL hoặc dán mã HTML để bắt đầu kiểm tra SEO on-page.</p>
+            </div>
+
+            <!-- Kết quả (ẩn mặc định) -->
+            <div id="resultsContent" hidden>
+
+                <!-- Score Hero -->
+                <div class="score-hero">
+                    <div class="score-gauge-wrap">
+                        <svg class="gauge-svg" viewBox="0 0 200 130" width="200" height="130">
+                            <!-- Track -->
+                            <path d="M 20 110 A 80 80 0 0 1 180 110" fill="none" stroke="#1E293B" stroke-width="16"
+                                stroke-linecap="round" />
+                            <!-- Fill (động qua JS) -->
+                            <path id="gaugeFill" d="M 20 110 A 80 80 0 0 1 180 110" fill="none" stroke="url(#gaugeGrad)"
+                                stroke-width="16" stroke-linecap="round" stroke-dasharray="251.2"
+                                stroke-dashoffset="251.2"
+                                style="transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)" />
+                            <defs>
+                                <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#EF4444" />
+                                    <stop offset="50%" stop-color="#F59E0B" />
+                                    <stop offset="100%" stop-color="#10B981" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="gauge-number" id="gaugeNumber">0</div>
+                        <div class="gauge-label">SEO Score</div>
+                    </div>
+                    <div class="score-summary">
+                        <div class="score-meta" id="scoreMeta"></div>
+                        <div class="score-pills" id="scorePills"></div>
+                    </div>
+                </div>
+
+                <!-- Tabs điều hướng -->
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="checklist">📋 Checklist</button>
+                    <button class="tab-btn" data-tab="content">📝 Nội dung</button>
+                    <button class="tab-btn" data-tab="suggest">💡 Gợi ý</button>
+                </div>
+
+                <!-- Tab: Checklist -->
+                <div class="tab-panel active" id="tab-checklist">
+                    <div id="checklistGroups"></div>
+                </div>
+
+                <!-- Tab: Nội dung -->
+                <div class="tab-panel" id="tab-content">
+                    <div id="contentStats"></div>
+                </div>
+
+                <!-- Tab: Gợi ý -->
+                <div class="tab-panel" id="tab-suggest">
+                    <div id="suggestPanel"></div>
+                </div>
+
+            </div>
+
+            <!-- Loading -->
+            <div id="loadingState" hidden class="loading-state">
+                <div class="loader-ring"></div>
+                <p id="loadingMsg">Đang tải dữ liệu…</p>
+            </div>
+
+            <!-- Error -->
+            <div id="errorState" hidden class="error-state">
+                <div class="error-icon">⚠️</div>
+                <h3 id="errorTitle">Không thể phân tích</h3>
+                <p id="errorMsg"></p>
+                <p class="hint-text">Hãy thử <strong>chế độ dán HTML</strong> bên trái thay thế.</p>
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        SEO Audit Checker · Chạy hoàn toàn trên trình duyệt · Không gửi dữ liệu lên máy chủ
+    </footer>
+
+    <script>
+        /**
+         * SEO Audit Checker — app.js
+         * Phân tích SEO on-page hoàn toàn trên trình duyệt
+         * Không cần backend, không cần build step
+         */
+
+        'use strict';
+
+        /* ================================================
+           CONSTANTS & CONFIG
+           ================================================ */
+        const SEO_RULES = {
+            title: { minLen: 30, maxLen: 70 },
+            description: { minLen: 120, maxLen: 160 },
+            content: { minWords: 300 },
+            textHtmlRatio: { min: 10 }, // phần trăm tối thiểu
+        };
+
+        // Nhóm checklist hiển thị
+        const CHECK_GROUPS = [
+            {
+                id: 'meta',
+                label: '🏷️ Meta Tags cơ bản',
+                checks: ['title', 'titleLength', 'metaDesc', 'metaDescLength', 'canonical', 'charset', 'viewport', 'lang', 'metaRobots'],
+            },
+            {
+                id: 'headings',
+                label: '📐 Cấu trúc Heading',
+                checks: ['h1', 'h1Count', 'h2', 'h3'],
+            },
+            {
+                id: 'social',
+                label: '📣 Social & Open Graph',
+                checks: ['og', 'twitterCard'],
+            },
+            {
+                id: 'technical',
+                label: '⚙️ Kỹ thuật',
+                checks: ['favicon', 'structuredData', 'robotsTxt', 'sitemapXml'],
+            },
+            {
+                id: 'content',
+                label: '📝 Nội dung',
+                checks: ['wordCount', 'textHtmlRatio', 'imagesAlt', 'internalLinks'],
+            },
+        ];
+
+        /* ================================================
+           STATE
+           ================================================ */
+        let currentResults = null;
+
+        /* ================================================
+           DOM REFS
+           ================================================ */
+        const $ = id => document.getElementById(id);
+        const urlInput = $('urlInput');
+        const keywordInput = $('keywordInput');
+        const htmlInput = $('htmlInput');
+        const urlForHtml = $('urlForHtml');
+        const analyzeBtn = $('analyzeBtn');
+        const analyzeHtmlBtn = $('analyzeHtmlBtn');
+        const clearBtn = $('clearBtn');
+        const useProxy = $('useProxy');
+        const proxySelect = $('proxySelect');
+
+        /* ================================================
+           UI HELPERS
+           ================================================ */
+        function showState(name) {
+            // name: 'empty' | 'loading' | 'error' | 'results'
+            $('emptyState').hidden = name !== 'empty';
+            $('loadingState').hidden = name !== 'loading';
+            $('errorState').hidden = name !== 'error';
+            $('resultsContent').hidden = name !== 'results';
+        }
+
+        function setLoading(msg) {
+            $('loadingMsg').textContent = msg;
+            showState('loading');
+        }
+
+        function showError(title, msg) {
+            $('errorTitle').textContent = title;
+            $('errorMsg').textContent = msg;
+            showState('error');
+        }
+
+        function setBtnLoading(busy) {
+            analyzeBtn.querySelector('.btn-text').hidden = busy;
+            analyzeBtn.querySelector('.btn-loader').hidden = !busy;
+            analyzeBtn.disabled = busy;
+        }
+
+        /* ================================================
+           FETCH HTML
+           ================================================ */
+        async function fetchHTML(url) {
+            const timeout = ms => new Promise((_, rej) => setTimeout(() => rej(new Error('Hết thời gian chờ (10s)')), ms));
+            // 1. Thử fetch trực tiếp
+            try {
+                setLoading('Đang kết nối tới ' + url);
+                const res = await Promise.race([fetch(url, { mode: 'cors' }), timeout(10000)]);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return await res.text();
+            } catch (directErr) {
+                // 2. Nếu bật proxy, thử qua proxy
+                if (useProxy.checked) {
+                    const proxy = proxySelect.value;
+                    setLoading('CORS bị chặn. Đang thử CORS Proxy…');
+                    try {
+                        const res = await Promise.race([fetch(proxy + encodeURIComponent(url)), timeout(10000)]);
+                        if (!res.ok) throw new Error(`Proxy HTTP ${res.status}`);
+                        return await res.text();
+                    } catch (proxyErr) {
+                        throw new Error(`Không thể lấy nội dung (trực tiếp và proxy đều thất bại).\n${proxyErr.message}`);
+                    }
+                }
+                throw new Error(
+                    `Truy cập bị chặn bởi CORS hoặc URL không hợp lệ.\n` +
+                    `Chi tiết: ${directErr.message}\n\n` +
+                    `→ Hãy dùng chế độ "Dán mã HTML" bên trái, hoặc bật CORS Proxy trong tuỳ chọn.`
+                );
+            }
+        }
+
+        /* ================================================
+           PARSE & EXTRACT
+           ================================================ */
+        function parseHTML(html) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            return doc;
+        }
+
+        function extractData(doc, baseUrl) {
+            const data = {};
+
+            // --- TITLE ---
+            data.title = doc.querySelector('title')?.textContent?.trim() || '';
+
+            // --- META DESCRIPTION ---
+            data.metaDesc = doc.querySelector('meta[name="description"]')?.getAttribute('content')?.trim() || '';
+
+            // --- CANONICAL ---
+            data.canonical = doc.querySelector('link[rel="canonical"]')?.getAttribute('href')?.trim() || '';
+
+            // --- CHARSET ---
+            const charsetMeta = doc.querySelector('meta[charset]');
+            const charsetHttp = doc.querySelector('meta[http-equiv="Content-Type"]');
+            if (charsetMeta) {
+                data.charset = charsetMeta.getAttribute('charset');
+            } else if (charsetHttp) {
+                data.charset = (charsetHttp.getAttribute('content') || '').replace(/.*charset=/i, '');
+            } else {
+                data.charset = '';
+            }
+
+            // --- VIEWPORT ---
+            data.viewport = doc.querySelector('meta[name="viewport"]')?.getAttribute('content')?.trim() || '';
+
+            // --- LANG ---
+            data.lang = doc.querySelector('html')?.getAttribute('lang')?.trim() || '';
+
+            // --- META ROBOTS ---
+            data.metaRobots = doc.querySelector('meta[name="robots"]')?.getAttribute('content')?.trim() || '';
+
+            // --- HEADINGS ---
+            data.h1s = Array.from(doc.querySelectorAll('h1')).map(h => h.textContent.trim());
+            data.h2s = Array.from(doc.querySelectorAll('h2')).map(h => h.textContent.trim());
+            data.h3s = Array.from(doc.querySelectorAll('h3')).map(h => h.textContent.trim());
+
+            // --- OPEN GRAPH ---
+            const ogTags = {};
+            doc.querySelectorAll('meta[property^="og:"]').forEach(m => {
+                ogTags[m.getAttribute('property')] = m.getAttribute('content');
+            });
+            data.og = ogTags;
+
+            // --- TWITTER CARD ---
+            const twTags = {};
+            doc.querySelectorAll('meta[name^="twitter:"]').forEach(m => {
+                twTags[m.getAttribute('name')] = m.getAttribute('content');
+            });
+            data.twitter = twTags;
+
+            // --- FAVICON ---
+            const faviconEl = doc.querySelector('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]');
+            data.favicon = faviconEl?.getAttribute('href') || '';
+
+            // --- STRUCTURED DATA ---
+            const schemas = Array.from(doc.querySelectorAll('script[type="application/ld+json"]'))
+                .map(s => { try { return JSON.parse(s.textContent); } catch { return null; } })
+                .filter(Boolean);
+            data.schemas = schemas;
+
+            // --- IMAGES ---
+            const imgs = Array.from(doc.querySelectorAll('img'));
+            data.totalImages = imgs.length;
+            data.imgsWithoutAlt = imgs.filter(img => !img.getAttribute('alt')?.trim()).length;
+
+            // --- LINKS ---
+            const hostname = (() => {
+                try { return new URL(baseUrl).hostname; } catch { return ''; }
+            })();
+            const links = Array.from(doc.querySelectorAll('a[href]'));
+            data.internalLinks = links.filter(a => {
+                const href = a.getAttribute('href');
+                if (!href || href.startsWith('#') || href.startsWith('javascript')) return false;
+                try {
+                    const u = new URL(href, baseUrl);
+                    return u.hostname === hostname || !u.hostname;
+                } catch { return true; }
+            }).length;
+            data.externalLinks = links.filter(a => {
+                const href = a.getAttribute('href');
+                if (!href || href.startsWith('#') || href.startsWith('javascript')) return false;
+                try {
+                    const u = new URL(href, baseUrl);
+                    return u.hostname && u.hostname !== hostname;
+                } catch { return false; }
+            }).length;
+
+            // --- TEXT CONTENT ---
+            // Lấy text từ body, loại bỏ script/style
+            const bodyClone = doc.body?.cloneNode(true) || document.createElement('body');
+            bodyClone.querySelectorAll('script, style, noscript, iframe, nav, footer, header').forEach(el => el.remove());
+            const rawText = bodyClone.textContent || '';
+            const cleanText = rawText.replace(/\s+/g, ' ').trim();
+            data.textContent = cleanText;
+            data.wordCount = cleanText ? cleanText.split(/\s+/).filter(w => w.length > 0).length : 0;
+
+            // Text/HTML ratio
+            const htmlLen = (doc.documentElement?.outerHTML || '').length;
+            data.textHtmlRatio = htmlLen ? Math.round((cleanText.length / htmlLen) * 100) : 0;
+
+            // Đoạn đầu nội dung (200 ký tự)
+            data.leadContent = cleanText.substring(0, 300);
+
+            return data;
+        }
+
+        /* ================================================
+           SEO CHECKS
+           ================================================ */
+
+        /**
+         * Mỗi check trả về: { id, title, status: 'pass'|'warn'|'err', value, desc, suggest }
+         */
+        function runChecks(data, keyword, baseUrl) {
+            const kw = keyword.toLowerCase().trim();
+            const results = {};
+
+            // --- title ---
+            if (data.title) {
+                results.title = {
+                    id: 'title', title: 'Title Tag',
+                    status: 'pass', value: data.title,
+                    desc: 'Title tag tồn tại.',
+                    suggest: null,
+                };
+            } else {
+                results.title = {
+                    id: 'title', title: 'Title Tag',
+                    status: 'err', value: '(không có)',
+                    desc: 'Không tìm thấy thẻ <title>. Đây là yếu tố SEO quan trọng nhất.',
+                    suggest: 'Thêm thẻ <title>Từ khoá chính – Thương hiệu</title> vào <head>.',
+                };
+            }
+
+            // --- titleLength ---
+            const tLen = data.title.length;
+            if (tLen === 0) {
+                results.titleLength = {
+                    id: 'titleLength', title: 'Độ dài Title',
+                    status: 'err', value: '0 ký tự',
+                    desc: 'Không có title để đo độ dài.',
+                    suggest: 'Thêm title với độ dài 30–70 ký tự.',
+                };
+            } else if (tLen < SEO_RULES.title.minLen) {
+                results.titleLength = {
+                    id: 'titleLength', title: 'Độ dài Title',
+                    status: 'warn', value: `${tLen} ký tự`,
+                    desc: `Title quá ngắn (${tLen} ký tự). Nên từ ${SEO_RULES.title.minLen}–${SEO_RULES.title.maxLen} ký tự.`,
+                    suggest: `Kéo dài title lên ít nhất ${SEO_RULES.title.minLen} ký tự. Thêm từ khoá phụ hoặc tên thương hiệu.`,
+                };
+            } else if (tLen > SEO_RULES.title.maxLen) {
+                results.titleLength = {
+                    id: 'titleLength', title: 'Độ dài Title',
+                    status: 'warn', value: `${tLen} ký tự`,
+                    desc: `Title quá dài (${tLen} ký tự). Google sẽ cắt bớt sau ~70 ký tự.`,
+                    suggest: 'Rút ngắn title xuống dưới 70 ký tự, giữ từ khoá quan trọng ở đầu.',
+                };
+            } else {
+                results.titleLength = {
+                    id: 'titleLength', title: 'Độ dài Title',
+                    status: 'pass', value: `${tLen} ký tự`,
+                    desc: `Độ dài title lý tưởng (${tLen} ký tự).`,
+                    suggest: null,
+                };
+            }
+
+            // --- metaDesc ---
+            if (data.metaDesc) {
+                results.metaDesc = {
+                    id: 'metaDesc', title: 'Meta Description',
+                    status: 'pass', value: data.metaDesc,
+                    desc: 'Có meta description.',
+                    suggest: null,
+                };
+            } else {
+                results.metaDesc = {
+                    id: 'metaDesc', title: 'Meta Description',
+                    status: 'err', value: '(không có)',
+                    desc: 'Thiếu meta description. Google có thể tự tạo snippet từ nội dung trang.',
+                    suggest: 'Thêm <meta name="description" content="Mô tả hấp dẫn 120–160 ký tự có chứa từ khoá">.',
+                };
+            }
+
+            // --- metaDescLength ---
+            const dLen = data.metaDesc.length;
+            if (dLen === 0) {
+                results.metaDescLength = {
+                    id: 'metaDescLength', title: 'Độ dài Meta Description',
+                    status: 'err', value: '0 ký tự',
+                    desc: 'Không có meta description.',
+                    suggest: 'Viết mô tả 120–160 ký tự.',
+                };
+            } else if (dLen < SEO_RULES.description.minLen) {
+                results.metaDescLength = {
+                    id: 'metaDescLength', title: 'Độ dài Meta Description',
+                    status: 'warn', value: `${dLen} ký tự`,
+                    desc: `Description quá ngắn (${dLen} ký tự). Nên từ 120–160 ký tự.`,
+                    suggest: 'Mở rộng mô tả, thêm lợi ích và call-to-action.',
+                };
+            } else if (dLen > SEO_RULES.description.maxLen) {
+                results.metaDescLength = {
+                    id: 'metaDescLength', title: 'Độ dài Meta Description',
+                    status: 'warn', value: `${dLen} ký tự`,
+                    desc: `Description quá dài (${dLen} ký tự). Google thường hiển thị ≤160 ký tự.`,
+                    suggest: 'Rút ngắn xuống dưới 160 ký tự.',
+                };
+            } else {
+                results.metaDescLength = {
+                    id: 'metaDescLength', title: 'Độ dài Meta Description',
+                    status: 'pass', value: `${dLen} ký tự`,
+                    desc: `Độ dài description lý tưởng (${dLen} ký tự).`,
+                    suggest: null,
+                };
+            }
+
+            // --- canonical ---
+            if (data.canonical) {
+                results.canonical = {
+                    id: 'canonical', title: 'Canonical URL',
+                    status: 'pass', value: data.canonical,
+                    desc: 'Có thẻ canonical, tránh nội dung trùng lặp.',
+                    suggest: null,
+                };
+            } else {
+                results.canonical = {
+                    id: 'canonical', title: 'Canonical URL',
+                    status: 'warn', value: '(không có)',
+                    desc: 'Thiếu thẻ canonical. Có thể gây trùng nội dung nếu URL có nhiều biến thể.',
+                    suggest: `Thêm <link rel="canonical" href="${baseUrl || 'https://yourdomain.com/trang-nay'}"> vào <head>.`,
+                };
+            }
+
+            // --- charset ---
+            const cs = (data.charset || '').toUpperCase();
+            if (cs.includes('UTF')) {
+                results.charset = {
+                    id: 'charset', title: 'Charset UTF-8',
+                    status: 'pass', value: data.charset,
+                    desc: 'Charset UTF-8 được khai báo đúng.',
+                    suggest: null,
+                };
+            } else if (data.charset) {
+                results.charset = {
+                    id: 'charset', title: 'Charset UTF-8',
+                    status: 'warn', value: data.charset,
+                    desc: `Charset "${data.charset}" không phải UTF-8. Có thể gây lỗi hiển thị tiếng Việt.`,
+                    suggest: 'Thêm <meta charset="UTF-8"> là thẻ đầu tiên trong <head>.',
+                };
+            } else {
+                results.charset = {
+                    id: 'charset', title: 'Charset UTF-8',
+                    status: 'err', value: '(không có)',
+                    desc: 'Không khai báo charset. Trình duyệt phải tự đoán encoding.',
+                    suggest: 'Thêm <meta charset="UTF-8"> là thẻ đầu tiên trong <head>.',
+                };
+            }
+
+            // --- viewport ---
+            if (data.viewport) {
+                const hasWidth = data.viewport.includes('width=device-width');
+                results.viewport = {
+                    id: 'viewport', title: 'Viewport Meta',
+                    status: hasWidth ? 'pass' : 'warn',
+                    value: data.viewport,
+                    desc: hasWidth ? 'Viewport được thiết lập cho mobile.' : 'Có viewport nhưng thiếu width=device-width.',
+                    suggest: hasWidth ? null : 'Dùng: <meta name="viewport" content="width=device-width, initial-scale=1">',
+                };
+            } else {
+                results.viewport = {
+                    id: 'viewport', title: 'Viewport Meta',
+                    status: 'err', value: '(không có)',
+                    desc: 'Thiếu viewport meta. Trang sẽ không hiển thị đúng trên mobile.',
+                    suggest: 'Thêm <meta name="viewport" content="width=device-width, initial-scale=1">.',
+                };
+            }
+
+            // --- lang ---
+            if (data.lang) {
+                results.lang = {
+                    id: 'lang', title: 'Thuộc tính Lang',
+                    status: 'pass', value: data.lang,
+                    desc: `Ngôn ngữ được khai báo: "${data.lang}".`,
+                    suggest: null,
+                };
+            } else {
+                results.lang = {
+                    id: 'lang', title: 'Thuộc tính Lang',
+                    status: 'warn', value: '(không có)',
+                    desc: 'Thiếu thuộc tính lang trên <html>. Ảnh hưởng đến accessibility và SEO đa ngôn ngữ.',
+                    suggest: 'Thêm lang vào thẻ html, ví dụ: <html lang="vi"> hoặc <html lang="en">.',
+                };
+            }
+
+            // --- metaRobots ---
+            if (!data.metaRobots) {
+                results.metaRobots = {
+                    id: 'metaRobots', title: 'Meta Robots',
+                    status: 'pass', value: '(không có — mặc định index, follow)',
+                    desc: 'Không có meta robots → Google sẽ index và follow mặc định.',
+                    suggest: null,
+                };
+            } else {
+                const val = data.metaRobots.toLowerCase();
+                const blocked = val.includes('noindex') || val.includes('none');
+                results.metaRobots = {
+                    id: 'metaRobots', title: 'Meta Robots',
+                    status: blocked ? 'err' : 'pass',
+                    value: data.metaRobots,
+                    desc: blocked
+                        ? `⚠️ Trang đang được chặn index: "${data.metaRobots}". Google sẽ không index trang này!`
+                        : `Meta robots: "${data.metaRobots}".`,
+                    suggest: blocked ? 'Nếu muốn Google index, hãy xóa noindex hoặc đổi thành "index, follow".' : null,
+                };
+            }
+
+            // --- h1 ---
+            if (data.h1s.length > 0) {
+                results.h1 = {
+                    id: 'h1', title: 'Thẻ H1',
+                    status: 'pass', value: data.h1s[0],
+                    desc: `Có H1: "${data.h1s[0].substring(0, 80)}${data.h1s[0].length > 80 ? '…' : ''}"`,
+                    suggest: null,
+                };
+            } else {
+                results.h1 = {
+                    id: 'h1', title: 'Thẻ H1',
+                    status: 'err', value: '(không có)',
+                    desc: 'Không tìm thấy thẻ H1. H1 là tiêu đề chính, giúp Google hiểu nội dung trang.',
+                    suggest: 'Thêm một thẻ <h1> chứa từ khoá mục tiêu vào nội dung chính của trang.',
+                };
+            }
+
+            // --- h1Count ---
+            const h1c = data.h1s.length;
+            if (h1c === 0) {
+                results.h1Count = { id: 'h1Count', title: 'Số lượng H1', status: 'err', value: '0', desc: 'Không có H1.', suggest: 'Thêm đúng một thẻ H1.' };
+            } else if (h1c === 1) {
+                results.h1Count = { id: 'h1Count', title: 'Số lượng H1', status: 'pass', value: '1', desc: 'Đúng 1 thẻ H1 — lý tưởng.', suggest: null };
+            } else {
+                results.h1Count = {
+                    id: 'h1Count', title: 'Số lượng H1',
+                    status: 'warn', value: `${h1c} H1`,
+                    desc: `Có ${h1c} thẻ H1. Nên chỉ có đúng 1 H1 trên mỗi trang.`,
+                    suggest: 'Chỉ giữ lại 1 H1 chứa từ khoá chính. Chuyển các H1 còn lại thành H2 hoặc H3.',
+                };
+            }
+
+            // --- h2 ---
+            const h2c = data.h2s.length;
+            if (h2c === 0) {
+                results.h2 = { id: 'h2', title: 'Thẻ H2', status: 'warn', value: '0 H2', desc: 'Không có thẻ H2. H2 giúp tổ chức nội dung theo chủ đề.', suggest: 'Thêm ít nhất 2–3 thẻ H2 cho các phần chính của bài viết.' };
+            } else {
+                results.h2 = { id: 'h2', title: 'Thẻ H2', status: 'pass', value: `${h2c} H2`, desc: `Có ${h2c} thẻ H2.`, suggest: null };
+            }
+
+            // --- h3 ---
+            const h3c = data.h3s.length;
+            results.h3 = {
+                id: 'h3', title: 'Thẻ H3',
+                status: h3c > 0 ? 'pass' : 'pass', // H3 tuỳ chọn
+                value: `${h3c} H3`,
+                desc: h3c > 0 ? `Có ${h3c} thẻ H3.` : 'Không có H3 — không bắt buộc nhưng tốt cho nội dung dài.',
+                suggest: null,
+            };
+
+            // --- Open Graph ---
+            const ogKeys = Object.keys(data.og);
+            const hasOgTitle = 'og:title' in data.og;
+            const hasOgDesc = 'og:description' in data.og;
+            const hasOgImg = 'og:image' in data.og;
+            if (ogKeys.length === 0) {
+                results.og = {
+                    id: 'og', title: 'Open Graph Tags',
+                    status: 'warn', value: '(không có)',
+                    desc: 'Thiếu Open Graph tags. Ảnh hưởng đến giao diện khi chia sẻ lên Facebook, LinkedIn…',
+                    suggest: 'Thêm ít nhất og:title, og:description, og:image, og:url vào <head>.',
+                };
+            } else {
+                const missing = [];
+                if (!hasOgTitle) missing.push('og:title');
+                if (!hasOgDesc) missing.push('og:description');
+                if (!hasOgImg) missing.push('og:image');
+                if (missing.length > 0) {
+                    results.og = {
+                        id: 'og', title: 'Open Graph Tags',
+                        status: 'warn', value: `${ogKeys.length} tags (thiếu: ${missing.join(', ')})`,
+                        desc: `Có một số OG tags nhưng thiếu: ${missing.join(', ')}.`,
+                        suggest: `Thêm các thẻ còn thiếu: ${missing.map(t => `<meta property="${t}" content="...">`).join(' ')}`,
+                    };
+                } else {
+                    results.og = {
+                        id: 'og', title: 'Open Graph Tags',
+                        status: 'pass', value: `${ogKeys.length} tags (title, desc, image ✓)`,
+                        desc: 'Có đầy đủ Open Graph tags chính.',
+                        suggest: null,
+                    };
+                }
+            }
+
+            // --- Twitter Card ---
+            const twKeys = Object.keys(data.twitter);
+            if (twKeys.length === 0) {
+                results.twitterCard = {
+                    id: 'twitterCard', title: 'Twitter Card Tags',
+                    status: 'warn', value: '(không có)',
+                    desc: 'Thiếu Twitter Card tags. Ảnh hưởng đến giao diện khi chia sẻ lên X/Twitter.',
+                    suggest: 'Thêm <meta name="twitter:card" content="summary_large_image"> và các thẻ twitter:title, twitter:description.',
+                };
+            } else {
+                results.twitterCard = {
+                    id: 'twitterCard', title: 'Twitter Card Tags',
+                    status: 'pass', value: `${twKeys.length} tags`,
+                    desc: `Có Twitter Card tags (${twKeys.join(', ')}).`,
+                    suggest: null,
+                };
+            }
+
+            // --- Favicon ---
+            if (data.favicon) {
+                results.favicon = {
+                    id: 'favicon', title: 'Favicon',
+                    status: 'pass', value: data.favicon,
+                    desc: 'Có favicon.',
+                    suggest: null,
+                };
+            } else {
+                // Cũng check /favicon.ico ngầm định (browser tự request)
+                results.favicon = {
+                    id: 'favicon', title: 'Favicon',
+                    status: 'warn', value: '(không khai báo trong HTML)',
+                    desc: 'Không tìm thấy thẻ favicon trong HTML. Browser sẽ thử /favicon.ico tự động.',
+                    suggest: 'Thêm <link rel="icon" href="/favicon.ico"> hoặc <link rel="icon" type="image/png" href="/icon.png">.',
+                };
+            }
+
+            // --- Structured Data ---
+            if (data.schemas.length > 0) {
+                const types = data.schemas.map(s => s['@type'] || '?').join(', ');
+                results.structuredData = {
+                    id: 'structuredData', title: 'Structured Data / Schema',
+                    status: 'pass', value: `${data.schemas.length} schema (${types})`,
+                    desc: 'Có Schema.org markup, giúp Rich Results trên Google.',
+                    suggest: null,
+                };
+            } else {
+                results.structuredData = {
+                    id: 'structuredData', title: 'Structured Data / Schema',
+                    status: 'warn', value: '(không có)',
+                    desc: 'Không có Schema.org markup. Mất cơ hội hiển thị Rich Results.',
+                    suggest: 'Thêm JSON-LD Schema phù hợp (Article, Product, Organization…) vào <head>.',
+                };
+            }
+
+            // --- robots.txt ---
+            results.robotsTxt = {
+                id: 'robotsTxt', title: 'robots.txt',
+                status: 'pass', value: baseUrl ? `${baseUrl.replace(/\/$/, '')}/robots.txt` : '(cần URL)',
+                desc: 'robots.txt không thể kiểm tra trực tiếp do giới hạn CORS. Hãy truy cập URL trên để kiểm tra thủ công.',
+                suggest: null,
+            };
+
+            // --- sitemap.xml ---
+            results.sitemapXml = {
+                id: 'sitemapXml', title: 'sitemap.xml',
+                status: 'pass', value: baseUrl ? `${baseUrl.replace(/\/$/, '')}/sitemap.xml` : '(cần URL)',
+                desc: 'sitemap.xml không thể kiểm tra trực tiếp do giới hạn CORS. Hãy truy cập URL trên để kiểm tra thủ công.',
+                suggest: null,
+            };
+
+            // --- Word count ---
+            const wc = data.wordCount;
+            if (wc === 0) {
+                results.wordCount = { id: 'wordCount', title: 'Số lượng từ', status: 'err', value: '0 từ', desc: 'Không đọc được nội dung.', suggest: 'Kiểm tra lại HTML source.' };
+            } else if (wc < SEO_RULES.content.minWords) {
+                results.wordCount = {
+                    id: 'wordCount', title: 'Số lượng từ',
+                    status: 'warn', value: `${wc} từ`,
+                    desc: `Nội dung khá ngắn (${wc} từ). Google ưu tiên nội dung có độ sâu.`,
+                    suggest: `Mở rộng nội dung lên ít nhất ${SEO_RULES.content.minWords} từ. Thêm mục FAQ, ví dụ, hướng dẫn chi tiết.`,
+                };
+            } else {
+                results.wordCount = {
+                    id: 'wordCount', title: 'Số lượng từ',
+                    status: 'pass', value: `${wc} từ`,
+                    desc: `Nội dung đủ độ dài (${wc} từ).`,
+                    suggest: null,
+                };
+            }
+
+            // --- Text/HTML ratio ---
+            const ratio = data.textHtmlRatio;
+            if (ratio < SEO_RULES.textHtmlRatio.min) {
+                results.textHtmlRatio = {
+                    id: 'textHtmlRatio', title: 'Text/HTML Ratio',
+                    status: 'warn', value: `${ratio}%`,
+                    desc: `Tỉ lệ văn bản/HTML thấp (${ratio}%). Trang có thể quá nhiều code, ít nội dung.`,
+                    suggest: 'Tăng tỉ lệ text, giảm code thừa. Tách JS/CSS ra file ngoài nếu chưa làm.',
+                };
+            } else {
+                results.textHtmlRatio = {
+                    id: 'textHtmlRatio', title: 'Text/HTML Ratio',
+                    status: 'pass', value: `${ratio}%`,
+                    desc: `Tỉ lệ văn bản/HTML hợp lý (${ratio}%).`,
+                    suggest: null,
+                };
+            }
+
+            // --- Images alt ---
+            const noAlt = data.imgsWithoutAlt;
+            const total = data.totalImages;
+            if (total === 0) {
+                results.imagesAlt = { id: 'imagesAlt', title: 'Alt text ảnh', status: 'pass', value: 'Không có ảnh', desc: 'Không có ảnh trên trang.', suggest: null };
+            } else if (noAlt === 0) {
+                results.imagesAlt = { id: 'imagesAlt', title: 'Alt text ảnh', status: 'pass', value: `${total}/${total} ảnh có alt`, desc: 'Tất cả ảnh đều có thuộc tính alt.', suggest: null };
+            } else {
+                results.imagesAlt = {
+                    id: 'imagesAlt', title: 'Alt text ảnh',
+                    status: 'err', value: `${noAlt}/${total} ảnh thiếu alt`,
+                    desc: `Có ${noAlt} ảnh thiếu thuộc tính alt. Ảnh hưởng SEO và accessibility.`,
+                    suggest: `Thêm thuộc tính alt mô tả nội dung ảnh vào ${noAlt} ảnh đang thiếu.`,
+                };
+            }
+
+            // --- Internal links ---
+            const il = data.internalLinks;
+            if (il === 0) {
+                results.internalLinks = {
+                    id: 'internalLinks', title: 'Internal Links',
+                    status: 'warn', value: '0',
+                    desc: 'Không tìm thấy internal link. Internal link giúp phân phối PageRank và cải thiện crawlability.',
+                    suggest: 'Thêm liên kết đến các trang liên quan trong cùng website.',
+                };
+            } else {
+                results.internalLinks = {
+                    id: 'internalLinks', title: 'Internal Links',
+                    status: 'pass', value: `${il} liên kết (+ ${data.externalLinks} ngoài)`,
+                    desc: `Có ${il} internal link và ${data.externalLinks} external link.`,
+                    suggest: null,
+                };
+            }
+
+            return results;
+        }
+
+        /* ================================================
+           KEYWORD ANALYSIS
+           ================================================ */
+        function analyzeKeyword(data, keyword) {
+            if (!keyword) return null;
+            const kw = keyword.toLowerCase().trim();
+            const result = {
+                keyword,
+                inTitle: data.title.toLowerCase().includes(kw),
+                inDesc: data.metaDesc.toLowerCase().includes(kw),
+                inH1: data.h1s.some(h => h.toLowerCase().includes(kw)),
+                inContent: data.textContent.toLowerCase().includes(kw),
+                inLead: data.leadContent.toLowerCase().includes(kw),
+                density: 0,
+            };
+            if (data.wordCount > 0 && kw.length > 0) {
+                const contentLower = data.textContent.toLowerCase();
+                let count = 0;
+                let pos = 0;
+                while ((pos = contentLower.indexOf(kw, pos)) !== -1) { count++; pos += kw.length; }
+                result.density = +(count / data.wordCount * 100).toFixed(2);
+                result.count = count;
+            }
+            return result;
+        }
+
+        /* ================================================
+           SCORE CALCULATION
+           ================================================ */
+        function calculateScore(checks) {
+            // Điểm cho từng check và trọng số
+            const weights = {
+                title: 8,
+                titleLength: 5,
+                metaDesc: 7,
+                metaDescLength: 4,
+                canonical: 4,
+                charset: 4,
+                viewport: 5,
+                lang: 3,
+                metaRobots: 6, // err = rất nặng nếu noindex
+                h1: 8,
+                h1Count: 4,
+                h2: 3,
+                h3: 1,
+                og: 4,
+                twitterCard: 2,
+                favicon: 2,
+                structuredData: 3,
+                robotsTxt: 1,
+                sitemapXml: 1,
+                wordCount: 5,
+                textHtmlRatio: 3,
+                imagesAlt: 5,
+                internalLinks: 4,
+            };
+
+            let earned = 0, total = 0;
+            for (const [id, w] of Object.entries(weights)) {
+                total += w;
+                const c = checks[id];
+                if (!c) { earned += w; continue; } // nếu không có check → pass mặc định
+                if (c.status === 'pass') earned += w;
+                else if (c.status === 'warn') earned += w * 0.5;
+                // err = 0
+            }
+
+            return Math.round((earned / total) * 100);
+        }
+
+        /* ================================================
+           RENDER RESULTS
+           ================================================ */
+        function renderResults(checks, score, data, kwAnalysis) {
+            currentResults = { checks, score, data, kwAnalysis };
+
+            // ---- Score gauge ----
+            const gauge = $('gaugeFill');
+            // SVG path arc length ≈ 251.2 (bán kính 80, nửa vòng tròn)
+            const arcLen = 251.2;
+            const offset = arcLen - (arcLen * score / 100);
+            // Delay nhỏ để trigger animation
+            setTimeout(() => { gauge.style.strokeDashoffset = offset; }, 50);
+
+            $('gaugeNumber').textContent = score;
+            $('gaugeNumber').style.color = score >= 80 ? 'var(--pass)' : score >= 50 ? 'var(--warn)' : 'var(--err)';
+
+            const grade = score >= 80 ? 'Tốt' : score >= 50 ? 'Trung bình' : 'Cần cải thiện';
+            $('scoreMeta').textContent = `Điểm SEO: ${score}/100 — ${grade}`;
+
+            // Pills tổng
+            const passed = Object.values(checks).filter(c => c.status === 'pass').length;
+            const warned = Object.values(checks).filter(c => c.status === 'warn').length;
+            const erred = Object.values(checks).filter(c => c.status === 'err').length;
+            $('scorePills').innerHTML = `
+    <span class="pill pill-pass">✓ ${passed} Đạt</span>
+    <span class="pill pill-warn">⚠ ${warned} Cảnh báo</span>
+    <span class="pill pill-err">✕ ${erred} Lỗi</span>
+  `;
+
+            // ---- Checklist groups ----
+            const groupsEl = $('checklistGroups');
+            groupsEl.innerHTML = '';
+
+            CHECK_GROUPS.forEach(group => {
+                const groupChecks = group.checks.map(id => checks[id]).filter(Boolean);
+                const gPass = groupChecks.filter(c => c.status === 'pass').length;
+                const gWarn = groupChecks.filter(c => c.status === 'warn').length;
+                const gErr = groupChecks.filter(c => c.status === 'err').length;
+
+                const groupEl = document.createElement('div');
+                groupEl.className = 'check-group open';
+
+                groupEl.innerHTML = `
+      <div class="check-group-header">
+        <span class="check-group-title">
+          ${group.label}
+        </span>
+        <span style="display:flex;align-items:center;gap:8px">
+          <span class="group-pills">
+            ${gPass ? `<span class="group-pill gp-pass">✓${gPass}</span>` : ''}
+            ${gWarn ? `<span class="group-pill gp-warn">⚠${gWarn}</span>` : ''}
+            ${gErr ? `<span class="group-pill gp-err">✕${gErr}</span>` : ''}
+          </span>
+          <span class="chevron">▼</span>
+        </span>
+      </div>
+      <div class="check-items">
+        ${groupChecks.map(c => renderCheckItem(c)).join('')}
+      </div>
+    `;
+
+                groupEl.querySelector('.check-group-header').addEventListener('click', () => {
+                    groupEl.classList.toggle('open');
+                });
+
+                groupsEl.appendChild(groupEl);
+            });
+
+            // ---- Content stats ----
+            renderContentStats(data, kwAnalysis);
+
+            // ---- Suggestions ----
+            renderSuggestions(checks, data, kwAnalysis);
+
+            showState('results');
+        }
+
+        function statusIcon(status) {
+            return status === 'pass' ? '✅' : status === 'warn' ? '⚠️' : '❌';
+        }
+        function statusBadge(status) {
+            const map = { pass: ['ci-pass', 'ĐẠT'], warn: ['ci-warn', 'CẢNH BÁO'], err: ['ci-err', 'LỖI'] };
+            const [cls, label] = map[status] || ['ci-pass', '?'];
+            return `<span class="ci-badge ${cls}">${label}</span>`;
+        }
+
+        function renderCheckItem(c) {
+            const valRaw = String(c.value || '');
+            const valStr = valRaw && valRaw !== '(không có)' && valRaw !== '(không khai báo trong HTML)'
+                ? `<span class="ci-value">${escHtml(valRaw.substring(0, 120))}${valRaw.length > 120 ? '…' : ''}</span>`
+                : '';
+            return `
+    <div class="check-item">
+      <span class="ci-icon">${statusIcon(c.status)}</span>
+      <div class="ci-body">
+        <span class="ci-title">${c.title}</span>
+        <span class="ci-desc">${escHtml(c.desc)}</span>
+        ${valStr}
+      </div>
+      ${statusBadge(c.status)}
+    </div>
+  `;
+        }
+
+        function renderContentStats(data, kw) {
+            const el = $('contentStats');
+
+            el.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value">${data.wordCount.toLocaleString()}</div>
+        <div class="stat-label">Tổng số từ</div>
+        <div class="stat-sub">${data.wordCount >= 300 ? '✅ Đủ' : '⚠️ Ngắn'}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">${data.textHtmlRatio}%</div>
+        <div class="stat-label">Text/HTML ratio</div>
+        <div class="stat-sub">${data.textHtmlRatio >= 10 ? '✅ OK' : '⚠️ Thấp'}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">${data.totalImages}</div>
+        <div class="stat-label">Tổng số ảnh</div>
+        <div class="stat-sub">${data.imgsWithoutAlt === 0 ? '✅ Alt OK' : `⚠️ ${data.imgsWithoutAlt} thiếu alt`}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">${data.h1s.length + data.h2s.length + data.h3s.length}</div>
+        <div class="stat-label">Tổng Heading</div>
+        <div class="stat-sub">H1:${data.h1s.length} H2:${data.h2s.length} H3:${data.h3s.length}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">${data.internalLinks}</div>
+        <div class="stat-label">Internal Links</div>
+        <div class="stat-sub">${data.externalLinks} external</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">${Object.keys(data.og).length}</div>
+        <div class="stat-label">OG Tags</div>
+        <div class="stat-sub">${Object.keys(data.twitter).length} Twitter tags</div>
+      </div>
+    </div>
+
+    ${kw ? renderKeywordAnalysis(kw) : '<p class="hint-text" style="padding:8px">Nhập từ khoá mục tiêu để xem phân tích từ khoá.</p>'}
+  `;
+        }
+
+        function renderKeywordAnalysis(kw) {
+            if (!kw) return '';
+            const bars = [
+                { label: 'Trong Title', val: kw.inTitle ? 100 : 0, ok: kw.inTitle },
+                { label: 'Trong Meta Desc', val: kw.inDesc ? 100 : 0, ok: kw.inDesc },
+                { label: 'Trong H1', val: kw.inH1 ? 100 : 0, ok: kw.inH1 },
+                { label: 'Trong đoạn đầu', val: kw.inLead ? 100 : 0, ok: kw.inLead },
+                { label: 'Trong nội dung', val: kw.inContent ? 100 : 0, ok: kw.inContent },
+            ];
+            const density = kw.density;
+            const densityColor = density < 0.5 ? 'var(--warn)' : density > 3 ? 'var(--err)' : 'var(--pass)';
+
+            return `
+    <div class="keyword-section">
+      <h4>🎯 Từ khoá: "${escHtml(kw.keyword)}"</h4>
+      ${bars.map(b => `
+        <div class="kw-row">
+          <span class="kw-label">${b.label}</span>
+          <div class="kw-bar-wrap">
+            <div class="kw-bar" style="width:${b.val}%;background:${b.ok ? 'var(--pass)' : 'var(--err)'}"></div>
+          </div>
+          <span class="kw-val">${b.ok ? '✅' : '❌'}</span>
+        </div>
+      `).join('')}
+      <div class="kw-row" style="margin-top:12px">
+        <span class="kw-label">Keyword density</span>
+        <span style="font-family:var(--font-mono);font-size:.82rem;color:${densityColor}">${density}%</span>
+        <span class="kw-val" style="font-size:.7rem;color:var(--text-dim)">${kw.count || 0} lần</span>
+      </div>
+      <p style="font-size:.74rem;color:var(--text-dim);margin-top:8px">Mục tiêu: density 0.5–3%. Quá cao (>3%) có thể bị Google phạt.</p>
+    </div>
+  `;
+        }
+
+        function renderSuggestions(checks, data, kw) {
+            const el = $('suggestPanel');
+            const errors = Object.values(checks).filter(c => c.status === 'err' && c.suggest);
+            const warnings = Object.values(checks).filter(c => c.status === 'warn' && c.suggest);
+            const passes = Object.values(checks).filter(c => c.status === 'pass');
+
+            let html = '';
+
+            if (errors.length > 0) {
+                html += '<div class="suggest-section-title">🚨 Lỗi cần sửa ngay</div>';
+                html += errors.map(c => `
+      <div class="suggest-card s-err">
+        <h4>❌ ${c.title}</h4>
+        <p>${escHtml(c.desc)}</p>
+        <code>→ ${escHtml(c.suggest)}</code>
+      </div>
+    `).join('');
+            }
+
+            if (warnings.length > 0) {
+                html += '<div class="suggest-section-title">⚠️ Nên cải thiện</div>';
+                html += warnings.map(c => `
+      <div class="suggest-card s-warn">
+        <h4>⚠️ ${c.title}</h4>
+        <p>${escHtml(c.desc)}</p>
+        <code>→ ${escHtml(c.suggest)}</code>
+      </div>
+    `).join('');
+            }
+
+            // Gợi ý title/desc nếu thiếu
+            if (!data.title || data.title.length < SEO_RULES.title.minLen) {
+                html += '<div class="suggest-section-title">✏️ Gợi ý nội dung</div>';
+                if (kw) {
+                    html += `
+        <div class="suggest-card">
+          <h4>💡 Gợi ý Title</h4>
+          <p>Một title tốt nên: chứa từ khoá ở đầu, 30–70 ký tự, hấp dẫn.</p>
+          <code>${escHtml(kw.keyword.charAt(0).toUpperCase() + kw.keyword.slice(1))} — Hướng dẫn toàn diện | TênThươngHiệu</code>
+        </div>
+      `;
+                }
+            }
+
+            if (!data.metaDesc || data.metaDesc.length < SEO_RULES.description.minLen) {
+                if (kw) {
+                    html += `
+        <div class="suggest-card">
+          <h4>💡 Gợi ý Meta Description</h4>
+          <p>Description nên: chứa từ khoá, call-to-action, 120–160 ký tự.</p>
+          <code>Tìm hiểu tất cả về ${escHtml(kw.keyword)} trong bài viết đầy đủ nhất. Cập nhật ${new Date().getFullYear()} ✅</code>
+        </div>
+      `;
+                }
+            }
+
+            if (passes.length > 0) {
+                html += '<div class="suggest-section-title">✅ Đang làm tốt</div>';
+                html += `<div class="suggest-card s-pass"><h4>Các yếu tố đã đạt chuẩn</h4><p>${passes.map(c => c.title).join(' · ')}</p></div>`;
+            }
+
+            if (!html) {
+                html = '<div class="suggest-card s-pass"><h4>🎉 Xuất sắc!</h4><p>Không có gợi ý cải thiện — trang đạt chuẩn SEO tốt.</p></div>';
+            }
+
+            el.innerHTML = html;
+        }
+
+        /* ================================================
+           UTIL
+           ================================================ */
+        function escHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function isValidUrl(str) {
+            try { new URL(str); return true; } catch { return false; }
+        }
+
+        /* ================================================
+           MAIN FLOW
+           ================================================ */
+        async function runAnalysis(html, baseUrl, keyword) {
+            setBtnLoading(true);
+            setLoading('Đang phân tích HTML…');
+            try {
+                const doc = parseHTML(html);
+                const data = extractData(doc, baseUrl);
+                const checks = runChecks(data, keyword, baseUrl);
+                const score = calculateScore(checks);
+                const kwAna = analyzeKeyword(data, keyword);
+
+                // Reset gauge
+                $('gaugeFill').style.strokeDashoffset = '251.2';
+
+                setLoading('Đang tạo báo cáo…');
+                // Delay nhỏ để loading hiện ra tự nhiên
+                await new Promise(r => setTimeout(r, 300));
+
+                renderResults(checks, score, data, kwAna);
+            } catch (err) {
+                showError('Lỗi phân tích', err.message);
+            } finally {
+                setBtnLoading(false);
+            }
+        }
+
+        /* ================================================
+           EVENT LISTENERS
+           ================================================ */
+
+        // Phân tích từ URL
+        analyzeBtn.addEventListener('click', async () => {
+            const url = urlInput.value.trim();
+            const kw = keywordInput.value.trim();
+
+            if (!url) {
+                urlInput.focus();
+                urlInput.style.borderColor = 'var(--err)';
+                setTimeout(() => urlInput.style.borderColor = '', 1500);
+                return;
+            }
+            if (!isValidUrl(url)) {
+                showError('URL không hợp lệ', 'Vui lòng nhập URL hợp lệ bắt đầu bằng https:// hoặc http://');
+                return;
+            }
+
+            try {
+                const html = await fetchHTML(url);
+                await runAnalysis(html, url, kw);
+            } catch (err) {
+                showError('Không thể tải trang', err.message);
+                setBtnLoading(false);
+            }
+        });
+
+        // Phân tích từ HTML dán
+        analyzeHtmlBtn.addEventListener('click', async () => {
+            const html = htmlInput.value.trim();
+            const base = urlForHtml.value.trim();
+            const kw = keywordInput.value.trim();
+
+            if (!html) {
+                htmlInput.focus();
+                htmlInput.style.borderColor = 'var(--err)';
+                setTimeout(() => htmlInput.style.borderColor = '', 1500);
+                return;
+            }
+            await runAnalysis(html, base || '', kw);
+        });
+
+        // Xóa kết quả
+        clearBtn.addEventListener('click', () => {
+            urlInput.value = '';
+            htmlInput.value = '';
+            urlForHtml.value = '';
+            keywordInput.value = '';
+            currentResults = null;
+            $('gaugeFill').style.strokeDashoffset = '251.2';
+            showState('empty');
+        });
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                $('tab-' + btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Enter trong URL input
+        urlInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') analyzeBtn.click();
+        });
+
+        // Init
+        showState('empty');
+    </script>
+</body>
+
+</html>
