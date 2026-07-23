@@ -409,7 +409,21 @@
             // --- IMAGES ---
             const imgs = Array.from(doc.querySelectorAll('img'));
             data.totalImages = imgs.length;
-            data.imgsWithoutAlt = imgs.filter(img => !img.getAttribute('alt')?.trim()).length;
+            const imgsMissingAlt = imgs.filter(img => !img.getAttribute('alt')?.trim());
+            data.imgsWithoutAlt = imgsMissingAlt.length;
+            // Chi tiết từng ảnh thiếu alt để người dùng định vị được trong source code
+            data.missingAltList = imgsMissingAlt.map((img, i) => {
+                const src = img.getAttribute('src') || img.getAttribute('data-src') || img.getAttribute('data-lazy-src') || '';
+                let absoluteSrc = src;
+                try { absoluteSrc = src ? new URL(src, baseUrl || undefined).href : '(không có src)'; } catch { absoluteSrc = src || '(không có src)'; }
+                let snippet = img.outerHTML || '';
+                if (snippet.length > 180) snippet = snippet.slice(0, 180) + '…';
+                const parent = img.closest('[id], [class]');
+                const parentHint = parent
+                    ? (parent.id ? `#${parent.id}` : `.${(parent.className + '').toString().trim().split(/\s+/)[0]}`)
+                    : '';
+                return { index: i + 1, src: src || '(thiếu src)', absoluteSrc, snippet, parentHint };
+            });
 
             // --- LINKS ---
             const hostname = (() => {
@@ -866,6 +880,7 @@
                     status: 'err', value: `${noAlt}/${total} ảnh thiếu alt`,
                     desc: `Có ${noAlt} ảnh thiếu thuộc tính alt. Ảnh hưởng SEO và accessibility.`,
                     suggest: `Thêm thuộc tính alt mô tả nội dung ảnh vào ${noAlt} ảnh đang thiếu.`,
+                    details: data.missingAltList,
                 };
             }
 
@@ -1140,6 +1155,36 @@
   `;
         }
 
+        /**
+         * Render danh sách chi tiết từng vị trí lỗi cụ thể (VD: từng ảnh thiếu alt),
+         * kèm hướng dẫn định vị trong source code (Ctrl+F trong View Page Source).
+         */
+        function renderErrorDetails(check) {
+            const items = check.details;
+            if (!items || items.length === 0) return '';
+
+            const rows = items.map(it => `
+    <div class="detail-item">
+      <div class="detail-item-head">
+        <span class="detail-index">#${it.index}</span>
+        <span class="detail-src" title="${escHtml(it.absoluteSrc || it.src)}">${escHtml(it.src)}</span>
+      </div>
+      <code class="detail-snippet">${escHtml(it.snippet)}</code>
+      <div class="detail-actions">
+        ${it.parentHint ? `<span class="detail-hint">📍 gần: <code>${escHtml(it.parentHint)}</code></span>` : ''}
+        <button type="button" class="detail-copy-btn" data-copy="${escHtml(it.snippet)}">📋 Copy để tìm (Ctrl+F trong View Page Source)</button>
+      </div>
+    </div>
+  `).join('');
+
+            return `
+    <div class="detail-list">
+      <div class="detail-list-title">📍 Vị trí cụ thể (${items.length}):</div>
+      ${rows}
+    </div>
+  `;
+        }
+
         function renderSuggestions(checks, data, kw) {
             const el = $('suggestPanel');
             const errors = Object.values(checks).filter(c => c.status === 'err' && c.suggest);
@@ -1155,6 +1200,7 @@
         <h4>❌ ${c.title}</h4>
         <p>${escHtml(c.desc)}</p>
         <code>→ ${escHtml(c.suggest)}</code>
+        ${renderErrorDetails(c)}
       </div>
     `).join('');
             }
@@ -1314,6 +1360,21 @@
                 btn.classList.add('active');
                 $('tab-' + btn.dataset.tab).classList.add('active');
             });
+        });
+
+        // Copy snippet để tìm trong View Page Source (event delegation vì nội dung được render động)
+        document.addEventListener('click', async (e) => {
+            const btn = e.target.closest('.detail-copy-btn');
+            if (!btn) return;
+            const text = btn.dataset.copy || '';
+            try {
+                await navigator.clipboard.writeText(text);
+                const original = btn.textContent;
+                btn.textContent = '✅ Đã copy!';
+                setTimeout(() => { btn.textContent = original; }, 1500);
+            } catch {
+                alert('Không thể copy tự động. Vui lòng bôi đen đoạn mã bên trên và copy thủ công.');
+            }
         });
 
         // Enter trong URL input
